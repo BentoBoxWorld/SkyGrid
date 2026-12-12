@@ -1,15 +1,15 @@
 ###########################################################################################
-# This is a YML file. Be careful when editing. Check your edits in a YAML checker like
-# the one at http://yaml-online-parser.appspot.com
+# Ceci est un fichier YML. Fais attention en le modifiant. Vérifie tes modifications dans un validateur YAML
+# comme celui de http://yaml-online-parser.appspot.com
 ###########################################################################################
-# These strings are deltas to the strings in BentoBox. Any BentoBox string can be
-# overridden by placing it under the skygrid key.
+# Ces textes complètent ceux de BentoBox. N'importe quel texte de BentoBox peut être
+# remplacé en le plaçant sous la clé skygrid.
 skygrid:
   sign:
     line0: '&1Bienvenue sur SkyGrid'
     line1: '[name]'
-    line2: "La grille c'est la vie."
-    line3: "La grille c'est la mort."
+    line2: "La grille, c'est la vie."
+    line3: "La grille, c'est la mort."
   prefixes:
     island: zone
     Island: Zone
@@ -17,7 +17,7 @@ skygrid:
     islands: zones
     Islands: Zones
   commands:
-    #Main SkyGrid command
+    # Commande principale de SkyGrid
     skygrid:
       help:
         description: "Lance une partie SkyGrid ou te téléporte à ta maison SkyGrid"
