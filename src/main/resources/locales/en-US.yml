@@ -16,6 +16,12 @@ skygrid:
     an-island: an area
     islands: areas
     Islands: Areas
+    your-island: your area
+    Your-island: Your area
+    the-island: "the area"
+    The-island: "The area"
+    their-island: their area
+    Their-island: Their area
   commands:
     #Main SkyGrid command
     skygrid:

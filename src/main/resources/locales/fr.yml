@@ -16,6 +16,12 @@ skygrid:
     an-island: une zone
     islands: zones
     Islands: Zones
+    your-island: ta zone
+    Your-island: Ta zone
+    the-island: "la zone"
+    The-island: "La zone"
+    their-island: sa zone
+    Their-island: Sa zone
   commands:
     # Commande principale de SkyGrid
     skygrid:
