@@ -34,8 +34,14 @@ public class SkyGridGen extends ChunkGenerator {
         this.populator = new SkyGridPop(addon);
     }
 
+    /**
+     * Places the grid.
+     * <p>
+     * This must not be done in {@code generateNoise}. From Minecraft 26.4 the noise stage only
+     * keeps air, fluids and "solid", so every solid block placed there turns into stone.
+     */
     @Override
-    public void generateNoise(WorldInfo worldInfo, Random r, int chunkX, int chunkZ, ChunkData result) {
+    public void generateSurface(WorldInfo worldInfo, Random r, int chunkX, int chunkZ, ChunkData result) {
         // Cut off anything higher than island height
         result.setRegion(0, Math.min(addon.getSettings().getIslandHeight() + 1, worldInfo.getMaxHeight() - 1), 0, 16,
                 worldInfo.getMaxHeight(), 16,
@@ -147,7 +153,7 @@ public class SkyGridGen extends ChunkGenerator {
     }
 
     /**
-     * Vanilla noise must be off. It runs before {@link #generateNoise} and would fill the grid with terrain.
+     * Vanilla noise must be off. It runs before {@link #generateSurface} and would fill the grid with terrain.
      * @return false
      */
     @Override
