@@ -6,6 +6,7 @@ import static org.junit.Assert.assertNotEquals;
 import static org.junit.Assert.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.mock;
@@ -111,7 +112,7 @@ public class SkyGridGenTest {
             written.put(key(inv.getArgument(0), inv.getArgument(1), inv.getArgument(2)), inv.getArgument(3));
             return null;
         }).when(data).setBlock(anyInt(), anyInt(), anyInt(), any(Material.class));
-        gen.generateNoise(worldInfo, new Random(chunkSeed), 0, 0, data);
+        gen.generateSurface(worldInfo, new Random(chunkSeed), 0, 0, data);
         return written;
     }
 
@@ -130,6 +131,17 @@ public class SkyGridGenTest {
         prob = new BlockProbability();
         Arrays.stream(materials).forEach(m -> prob.addBlock(m, 10));
         when(worldStyles.getProb()).thenReturn(prob);
+    }
+
+    /**
+     * From Minecraft 26.4 solid blocks placed in the noise stage turn into stone, so
+     * nothing may be placed there.
+     */
+    @Test
+    public void testGenerateNoisePlacesNothing() {
+        ChunkData data = mock(ChunkData.class);
+        gen.generateNoise(worldInfo, new Random(1L), 0, 0, data);
+        verifyNoInteractions(data);
     }
 
     @Test
