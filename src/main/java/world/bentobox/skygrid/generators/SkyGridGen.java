@@ -34,8 +34,14 @@ public class SkyGridGen extends ChunkGenerator {
         this.populator = new SkyGridPop(addon);
     }
 
+    /**
+     * Places the grid.
+     * <p>
+     * This must not be done in {@code generateNoise}. From Minecraft 26.4 the noise stage only
+     * keeps air, fluids and "solid", so every solid block placed there turns into stone.
+     */
     @Override
-    public void generateNoise(WorldInfo worldInfo, Random r, int chunkX, int chunkZ, ChunkData result) {
+    public void generateSurface(WorldInfo worldInfo, Random r, int chunkX, int chunkZ, ChunkData result) {
         // Cut off anything higher than island height
         result.setRegion(0, Math.min(addon.getSettings().getIslandHeight() + 1, worldInfo.getMaxHeight() - 1), 0, 16,
                 worldInfo.getMaxHeight(), 16,
@@ -43,26 +49,33 @@ public class SkyGridGen extends ChunkGenerator {
         List<CanePlot> canePlots = new ArrayList<>();
         for (int x = 0; x < 16; x++) {
             for (int z = 0; z < 16; z++) {
-                for (int y = addon.getSettings().getIslandHeight(); y >= worldInfo.getMinHeight(); y--) {
-                    // Check if the block is not the 4th block
-                    if ((Math.floorMod(x, 4) != 0) || (Math.floorMod(z, 4) != 0) || (Math.floorMod(y, 4) != 0)) {
-                        result.setBlock(x, y, z, Material.AIR);
-                    } else {
-                        // Use the per-chunk random from the server so that each chunk is different
-                        Material nextBlock = addon.getWorldStyles().get(worldInfo.getEnvironment()).getProb()
-                                .getBlock(r, y == worldInfo.getMinHeight(), true);
-                        // Check for plants, etc. below this y
-                        // There is no room in this chunk for a water basin next to the corner column
-                        if (nextBlock == Material.SUGAR_CANE && x == 0 && z == 0) {
-                            nextBlock = Material.SANDSTONE;
-                        }
-                        checkPlants(nextBlock, x, y, z, result, canePlots);
-                    }
-                }
+                placeColumn(worldInfo, r, x, z, result, canePlots);
             }
         }
         // These must go in after the loop above, which clears everything that is not in a grid column
         canePlots.forEach(plot -> placeWaterBasin(plot, result));
+    }
+
+    /**
+     * Places one column of blocks, clearing everything that is not on the grid.
+     */
+    private void placeColumn(WorldInfo worldInfo, Random r, int x, int z, ChunkData result, List<CanePlot> canePlots) {
+        for (int y = addon.getSettings().getIslandHeight(); y >= worldInfo.getMinHeight(); y--) {
+            // Check if the block is not the 4th block
+            if ((Math.floorMod(x, 4) != 0) || (Math.floorMod(z, 4) != 0) || (Math.floorMod(y, 4) != 0)) {
+                result.setBlock(x, y, z, Material.AIR);
+            } else {
+                // Use the per-chunk random from the server so that each chunk is different
+                Material nextBlock = addon.getWorldStyles().get(worldInfo.getEnvironment()).getProb()
+                        .getBlock(r, y == worldInfo.getMinHeight(), true);
+                // Check for plants, etc. below this y
+                // There is no room in this chunk for a water basin next to the corner column
+                if (nextBlock == Material.SUGAR_CANE && x == 0 && z == 0) {
+                    nextBlock = Material.SANDSTONE;
+                }
+                checkPlants(nextBlock, x, y, z, result, canePlots);
+            }
+        }
     }
 
     /**
@@ -147,7 +160,7 @@ public class SkyGridGen extends ChunkGenerator {
     }
 
     /**
-     * Vanilla noise must be off. It runs before {@link #generateNoise} and would fill the grid with terrain.
+     * Vanilla noise must be off. It runs before {@link #generateSurface} and would fill the grid with terrain.
      * @return false
      */
     @Override
